@@ -127,14 +127,14 @@ void ESPAsyncDDP::process_query(ddp_header my_ddp_header, endpoint sender)
 	{
 		std::vector<uint8_t> data = _query_callback(my_ddp_header);
 
-		if (data.size() > 0)
+		if (data.size() > 0 && data.size() <= 0xFFFF)
 		{
 			AsyncUDPMessage msg;
 			ddp_header reply_ddp_header;
 			reply_ddp_header.flags1 = DPP_FLAGS1_VER1 | DPP_FLAGS1_REPLY | DPP_FLAGS1_PUSH;
 			reply_ddp_header.id = my_ddp_header.id;
-			reply_ddp_header.len1 = data.size() << 8;
-			reply_ddp_header.len2 = data.size() && 0xFF;
+			reply_ddp_header.len1 = (data.size() >> 8) & 0xFF;
+			reply_ddp_header.len2 = data.size() & 0xFF;
 
 			msg.write((uint8_t *)(&reply_ddp_header), sizeof(ddp_header));
 			msg.write(data.data(), data.size());
